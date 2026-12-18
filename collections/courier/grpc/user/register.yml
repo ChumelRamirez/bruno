@@ -1,0 +1,18 @@
+info:
+  name: Register
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{userGrpcUrl}}"
+  method: /courier.user.v1.UserService/Register
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "username": "{{username}}",
+          "email": "{{email}}",
+          "password": "{{password}}",
+          "display_name": "Bruno Tester"
+        }

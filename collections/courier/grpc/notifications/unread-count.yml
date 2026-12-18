@@ -1,0 +1,15 @@
+info:
+  name: UnreadCount
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{notificationsGrpcUrl}}"
+  method: /courier.notifications.v1.NotificationService/UnreadCount
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "user_id": "{{userId}}"
+        }

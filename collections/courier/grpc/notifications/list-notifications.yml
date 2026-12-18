@@ -1,0 +1,17 @@
+info:
+  name: ListNotifications
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{notificationsGrpcUrl}}"
+  method: /courier.notifications.v1.NotificationService/ListNotifications
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "user_id": "{{userId}}",
+          "unread_only": false,
+          "limit": 50
+        }

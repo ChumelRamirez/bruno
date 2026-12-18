@@ -1,0 +1,38 @@
+info:
+  name: login
+  type: http
+  seq: 2
+  description: Logs in and stores accessToken and userId as runtime variables for the rest of the collection.
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/auth/login"
+  body:
+    type: json
+    data: |-
+      {
+        "login": "{{username}}",
+        "password": "{{password}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status < 300) {
+          bru.setVar("accessToken", res.body.access_token);
+          bru.setVar("userId", res.body.user.id);
+        }
+    - type: tests
+      code: |-
+        test("logged in", () => {
+          expect(res.status).to.equal(200);
+          expect(res.body.access_token).to.be.a("string");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

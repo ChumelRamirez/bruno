@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package courier.chat.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// ChatService owns rooms, membership and message history.
+service ChatService {
+  // CreateRoom creates a room. The creator is always a member.
+  rpc CreateRoom(CreateRoomRequest) returns (CreateRoomResponse);
+  // ListRooms returns the rooms a user belongs to.
+  rpc ListRooms(ListRoomsRequest) returns (ListRoomsResponse);
+  // JoinRoom adds a user to a public room.
+  rpc JoinRoom(JoinRoomRequest) returns (JoinRoomResponse);
+  // SendMessage stores a message, fans it out live and emits a chat event.
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+  // ListMessages pages backwards through a room's history.
+  rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse);
+}
+
+message Room {
+  string id = 1;
+  string name = 2;
+  bool is_private = 3;
+  repeated string member_ids = 4;
+  string created_by = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message Message {
+  string id = 1;
+  string room_id = 2;
+  string sender_id = 3;
+  string body = 4;
+  // Idempotency key chosen by the client; retries return the original message.
+  string client_msg_id = 5;
+  repeated string mentions = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message CreateRoomRequest {
+  string name = 1;
+  string creator_id = 2;
+  repeated string member_ids = 3;
+  bool is_private = 4;
+}
+
+message CreateRoomResponse {
+  Room room = 1;
+}
+
+message ListRoomsRequest {
+  string user_id = 1;
+  // Include public rooms the user has not joined yet.
+  bool include_public = 2;
+}
+
+message ListRoomsResponse {
+  repeated Room rooms = 1;
+}
+
+message JoinRoomRequest {
+  string room_id = 1;
+  string user_id = 2;
+}
+
+message JoinRoomResponse {
+  Room room = 1;
+}
+
+message SendMessageRequest {
+  string room_id = 1;
+  string sender_id = 2;
+  string body = 3;
+  string client_msg_id = 4;
+}
+
+message SendMessageResponse {
+  Message message = 1;
+}
+
+message ListMessagesRequest {
+  string room_id = 1;
+  string user_id = 2;
+  // Return messages strictly older than this message id. Empty means newest.
+  string before_id = 3;
+  int32 limit = 4;
+}
+
+message ListMessagesResponse {
+  repeated Message messages = 1;
+  bool has_more = 2;
+}

@@ -1,0 +1,11 @@
+info:
+  name: gRPC (services)
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
+
+docs:
+  content: "Calls the services directly. Needs the gRPC ports published: see the README. Server reflection is on, so you can also pick methods with Refresh."
+  type: text/markdown

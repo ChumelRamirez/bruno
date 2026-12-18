@@ -1,0 +1,18 @@
+info:
+  name: SendMessage
+  type: grpc
+  seq: 4
+
+grpc:
+  url: "{{chatGrpcUrl}}"
+  method: /courier.chat.v1.ChatService/SendMessage
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "room_id": "{{roomId}}",
+          "sender_id": "{{userId}}",
+          "body": "hello over gRPC",
+          "client_msg_id": "{{$randomUUID}}"
+        }

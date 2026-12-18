@@ -1,0 +1,31 @@
+opencollection: 1.0.0
+
+info:
+  name: Courier
+  version: "1"
+config:
+  protobuf:
+    protoFiles:
+      - type: file
+        path: protos/courier/user/v1/user.proto
+      - type: file
+        path: protos/courier/chat/v1/chat.proto
+      - type: file
+        path: protos/courier/notifications/v1/notifications.proto
+    importPaths:
+      - path: protos
+
+request:
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+docs:
+  content: Courier API tests. REST goes through courier-gateway; gRPC calls the services directly.
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package courier.notifications.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// NotificationService serves a user's notification inbox.
+service NotificationService {
+  rpc ListNotifications(ListNotificationsRequest) returns (ListNotificationsResponse);
+  rpc MarkRead(MarkReadRequest) returns (MarkReadResponse);
+  rpc UnreadCount(UnreadCountRequest) returns (UnreadCountResponse);
+}
+
+enum NotificationKind {
+  NOTIFICATION_KIND_UNSPECIFIED = 0;
+  // A message arrived while the user was offline.
+  NOTIFICATION_KIND_MESSAGE = 1;
+  // The user was @mentioned.
+  NOTIFICATION_KIND_MENTION = 2;
+}
+
+message Notification {
+  string id = 1;
+  string user_id = 2;
+  NotificationKind kind = 3;
+  string room_id = 4;
+  string message_id = 5;
+  string actor_id = 6;
+  string preview = 7;
+  bool read = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message ListNotificationsRequest {
+  string user_id = 1;
+  bool unread_only = 2;
+  int32 limit = 3;
+}
+
+message ListNotificationsResponse {
+  repeated Notification notifications = 1;
+}
+
+message MarkReadRequest {
+  string user_id = 1;
+  repeated string ids = 2;
+  // Mark every notification read; ids is ignored.
+  bool all = 3;
+}
+
+message MarkReadResponse {
+  int64 updated = 1;
+}
+
+message UnreadCountRequest {
+  string user_id = 1;
+}
+
+message UnreadCountResponse {
+  int64 count = 1;
+}

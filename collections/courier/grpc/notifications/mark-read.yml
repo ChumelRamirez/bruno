@@ -1,0 +1,17 @@
+info:
+  name: MarkRead
+  type: grpc
+  seq: 3
+
+grpc:
+  url: "{{notificationsGrpcUrl}}"
+  method: /courier.notifications.v1.NotificationService/MarkRead
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "user_id": "{{userId}}",
+          "ids": [],
+          "all": true
+        }

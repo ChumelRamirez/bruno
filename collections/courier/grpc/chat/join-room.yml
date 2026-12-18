@@ -1,0 +1,16 @@
+info:
+  name: JoinRoom
+  type: grpc
+  seq: 3
+
+grpc:
+  url: "{{chatGrpcUrl}}"
+  method: /courier.chat.v1.ChatService/JoinRoom
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "room_id": "{{roomId}}",
+          "user_id": "{{userId}}"
+        }

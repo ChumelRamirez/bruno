@@ -1,0 +1,16 @@
+info:
+  name: ListRooms
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{chatGrpcUrl}}"
+  method: /courier.chat.v1.ChatService/ListRooms
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "user_id": "{{userId}}",
+          "include_public": true
+        }

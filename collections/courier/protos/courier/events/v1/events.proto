@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package courier.events.v1;
+
+import "courier/chat/v1/chat.proto";
+
+// MessageSent is published by the chat service to the "courier.events"
+// RabbitMQ topic exchange with routing key "chat.message.sent".
+message MessageSent {
+  // Unique event id, used by consumers for idempotency.
+  string event_id = 1;
+  courier.chat.v1.Message message = 2;
+  // Room members at send time, including the sender.
+  repeated string recipient_ids = 3;
+  string room_name = 4;
+}

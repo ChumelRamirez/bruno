@@ -1,0 +1,28 @@
+info:
+  name: send message
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/rooms/{{roomId}}/messages"
+  body:
+    type: json
+    data: |-
+      {
+        "body": "hello from Bruno",
+        "client_msg_id": "{{$randomUUID}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("message stored", () => expect(res.status).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
