@@ -1,0 +1,18 @@
+info:
+  name: BatchGetUsers
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{userGrpcUrl}}"
+  method: /courier.user.v1.UserService/BatchGetUsers
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "ids": [],
+          "usernames": [
+            "{{username}}"
+          ]
+        }

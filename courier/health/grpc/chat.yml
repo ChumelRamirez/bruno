@@ -1,0 +1,16 @@
+info:
+  name: chat health
+  type: grpc
+  seq: 2
+  description: Standard gRPC health service, found through server reflection.
+
+grpc:
+  url: "{{chatGrpcUrl}}"
+  method: /grpc.health.v1.Health/Check
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "service": ""
+        }

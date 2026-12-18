@@ -1,0 +1,11 @@
+info:
+  name: Auth
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
+
+docs:
+  content: Register and log in. Login stores accessToken and userId for every other request.
+  type: text/markdown

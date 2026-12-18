@@ -1,0 +1,13 @@
+# Publishes Courier's gRPC ports on localhost so Bruno can call the services
+# directly. Courier's own compose.yaml only exposes the gateway (:8080).
+#
+#   docker compose -f ../courier/courier-deploy/compose.yaml -f docker/courier.grpc-ports.yaml up -d
+#
+# Run from the repo root. Bound to 127.0.0.1 only.
+services:
+  user:
+    ports: ["127.0.0.1:50051:50051"]
+  chat:
+    ports: ["127.0.0.1:50052:50052"]
+  notifications:
+    ports: ["127.0.0.1:50053:50053"]

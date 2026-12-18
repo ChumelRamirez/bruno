@@ -1,0 +1,23 @@
+info:
+  name: CreateRoom
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{chatGrpcUrl}}"
+  method: /courier.chat.v1.ChatService/CreateRoom
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "name": "grpc-room",
+          "creator_id": "{{userId}}",
+          "member_ids": [],
+          "is_private": false
+        }
+
+runtime:
+  scripts:
+    - type: grpc:after-call-end
+      code: if (res.body?.room?.id) bru.setVar("roomId", res.body.room.id);

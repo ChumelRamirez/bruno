@@ -1,0 +1,21 @@
+info:
+  name: Login
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{userGrpcUrl}}"
+  method: /courier.user.v1.UserService/Login
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "login": "{{username}}",
+          "password": "{{password}}"
+        }
+
+runtime:
+  scripts:
+    - type: grpc:after-call-end
+      code: if (res.body?.user?.id) bru.setVar("userId", res.body.user.id);

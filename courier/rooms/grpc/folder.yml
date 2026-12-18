@@ -1,0 +1,13 @@
+info:
+  name: gRPC
+  type: folder
+  seq: 2
+  tags:
+    - grpc
+
+request:
+  auth: inherit
+
+docs:
+  content: Calls ChatService directly. Needs the gRPC ports published (see README).
+  type: text/markdown

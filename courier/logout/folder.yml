@@ -1,0 +1,13 @@
+info:
+  name: Logout
+  type: folder
+  seq: 6
+  tags:
+    - rest
+
+request:
+  auth: inherit
+
+docs:
+  content: "Last on purpose: revokes the token used by everything above."
+  type: text/markdown

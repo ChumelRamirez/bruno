@@ -1,65 +1,64 @@
-# api-tests
+# bruno
 
-REST and gRPC test collections for my services, kept as plain files in git and run with [Bruno](https://www.usebruno.com/).
+REST and gRPC API tests for my projects, kept as plain files and run with [Bruno](https://www.usebruno.com/).
 
-Bruno stores every request as a YAML file (the OpenCollection format, Bruno's default), so requests are reviewed and diffed like code. It has no cloud account and no sync service.
+Each top-level folder is one project and is one Bruno collection. Inside a project, requests are grouped by **feature**, and each feature has a `rest/` and a `grpc/` folder, so you can see both ways of calling the same thing side by side. Requests are YAML files (OpenCollection, Bruno's default format), so they are reviewed and diffed like code.
 
 ## Layout
 
 ```
-collections/
-  courier/                 # one Bruno collection per system
-    opencollection.yml     # collection config: bearer auth, proto files
-    environments/local.yml # URLs and variables for the local stack
-    .env.example           # secrets template; copy to .env (git-ignored)
-    protos/                # copied from courier-proto by scripts/sync-protos.ps1
-    rest/                  # courier-gateway REST API (/api/v1/...)
-    grpc/                  # UserService, ChatService, NotificationService, health
-docker/compose.grpc-ports.yaml  # publishes the gRPC ports on localhost
-scripts/sync-protos.ps1         # refreshes protos from courier-proto
+courier/                      # Bruno collection for Courier
+  opencollection.yml          # collection config: bearer auth, proto files
+  environments/local.yml      # URLs and variables for the local stack
+  .env.example                # secrets template; copy to .env (git-ignored)
+  protos/                     # synced from courier-proto
+  health/   rest/ grpc/       # gateway healthz/readyz, gRPC health per service
+  auth/     rest/ grpc/       # register, login (stores accessToken + userId)
+  users/    rest/ grpc/       # me, batch lookup / GetUser, BatchGetUsers
+  rooms/    rest/ grpc/       # create (stores roomId), list, join, send, history
+  notifications/ rest/ grpc/  # list, unread count, mark read
+  logout/                     # last: revokes the token
+docker/courier.grpc-ports.yaml   # publishes Courier's gRPC ports on localhost
+scripts/courier-sync-protos.ps1  # refreshes courier/protos from courier-proto
 ```
+
+Every `rest/` folder is tagged `rest` and every `grpc/` folder is tagged `grpc`, so runs can filter by protocol.
 
 ## First-time setup
 
 ```powershell
 npm install
-Copy-Item collections\courier\.env.example collections\courier\.env   # then set a password
+Copy-Item courier\.env.example courier\.env   # then set a password
 ```
 
-Open the Bruno app, choose **Open Collection**, pick `collections\courier`, and select the **local** environment.
+In the Bruno app choose **Open Collection**, pick the `courier` folder, and select the **local** environment.
 
-## Run the Courier stack
+## Courier
 
-Courier's own compose only exposes the gateway (8080). The override also publishes the gRPC ports (50051 user, 50052 chat, 50053 notifications) on 127.0.0.1:
+Start the stack from this repo's root. Courier's own compose only exposes the gateway (8080); the override also publishes the gRPC ports (50051 user, 50052 chat, 50053 notifications) on 127.0.0.1:
 
 ```powershell
-docker compose --env-file ..\courier\courier-deploy\.env -f ..\courier\courier-deploy\compose.yaml -f docker\compose.grpc-ports.yaml up -d
+docker compose --env-file ..\courier\courier-deploy\.env -f ..\courier\courier-deploy\compose.yaml -f docker\courier.grpc-ports.yaml up -d
 ```
 
-## Use it
-
-- **REST:** run `rest/auth/register` once, then `rest/auth/login`. Login stores `accessToken` and `userId`, and every other REST request sends the token automatically (collection-level bearer auth). `create room` stores `roomId`.
-- **gRPC:** the services take ids in the message, so log in first to fill `userId`, and create a room to fill `roomId`. Methods come from the protos in `protos/`; the services also have server reflection on.
-- **From the command line (REST):**
+- Run `auth` first. Register once, then login; login fills `accessToken` and `userId`, and every REST request sends the token automatically. Create room fills `roomId`.
+- The gRPC services take ids in the message, so they use the same `userId` and `roomId` (gRPC Login and CreateRoom set them too).
+- From the terminal (REST only; the Bruno CLI 4.4 does not run gRPC requests, so run those in the app):
 
   ```powershell
-  npm run test:courier
-  npm run test:courier:report   # HTML report in reports/
+  npm run courier:test
+  npm run courier:report   # HTML report in reports/
   ```
 
-  The Bruno CLI (4.4) runs HTTP requests only, so gRPC requests are run from the app.
+- Refresh protos after courier-proto changes: `npm run courier:protos` (or `.\scripts\courier-sync-protos.ps1 -Version <tag-or-commit>`).
 
 ## Secrets
 
-Real values live only in `collections/<name>/.env`, which git ignores. Environment files reference them as `{{process.env.NAME}}`. Runtime values such as `accessToken` are set by scripts and never written to disk.
+Real values live only in `<project>/.env`, which git ignores. Environments reference them as `{{process.env.NAME}}`. Runtime values such as `accessToken` are set by scripts and never written to disk.
 
-## Keep protos current
+## Adding a project
 
-```powershell
-npm run protos:sync        # latest courier-proto
-.\scripts\sync-protos.ps1 -Version <tag-or-commit>
-```
-
-## Add another service
-
-Create `collections/<service>/` from the Bruno app (Create Collection, location `collections`), add a `local` environment and a `.env.example`, and commit.
+1. In Bruno, **Create Collection** with this repo as the location, named after the project (for example `stockroom`).
+2. Add a `local` environment and a `.env.example`.
+3. Group requests by feature, with `rest/` and `grpc/` subfolders tagged `rest` and `grpc`.
+4. Put helpers in `docker/<project>.*.yaml` and `scripts/<project>-*.ps1`, and add `<project>:test` to `package.json`.

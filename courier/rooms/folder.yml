@@ -1,0 +1,11 @@
+info:
+  name: Rooms and messages
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit
+
+docs:
+  content: Create room stores roomId for the requests after it.
+  type: text/markdown

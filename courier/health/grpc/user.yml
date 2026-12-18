@@ -1,0 +1,16 @@
+info:
+  name: user health
+  type: grpc
+  seq: 1
+  description: Standard gRPC health service, found through server reflection.
+
+grpc:
+  url: "{{userGrpcUrl}}"
+  method: /grpc.health.v1.Health/Check
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "service": ""
+        }

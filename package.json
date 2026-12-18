@@ -1,11 +1,11 @@
 {
-  "name": "api-tests",
+  "name": "bruno",
   "private": true,
-  "description": "Bruno API test collections for my services",
+  "description": "Bruno API test collections for my projects",
   "scripts": {
-    "test:courier": "cd collections/courier && bru run rest -r --env local --sandbox=developer",
-    "test:courier:report": "cd collections/courier && bru run rest -r --env local --sandbox=developer --reporter-html ../../reports/courier.html",
-    "protos:sync": "pwsh -NoProfile -File scripts/sync-protos.ps1 || powershell -NoProfile -File scripts/sync-protos.ps1"
+    "courier:test": "cd courier && bru run -r --env local --exclude-tags=grpc --sandbox=developer",
+    "courier:report": "cd courier && bru run -r --env local --exclude-tags=grpc --sandbox=developer --reporter-html ../reports/courier.html",
+    "courier:protos": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/courier-sync-protos.ps1"
   },
   "devDependencies": {
     "@usebruno/cli": "^4.4.0"

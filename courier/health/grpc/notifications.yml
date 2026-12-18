@@ -1,0 +1,16 @@
+info:
+  name: notifications health
+  type: grpc
+  seq: 3
+  description: Standard gRPC health service, found through server reflection.
+
+grpc:
+  url: "{{notificationsGrpcUrl}}"
+  method: /grpc.health.v1.Health/Check
+  methodType: unary
+  message:
+    - title: message 1
+      message: |-
+        {
+          "service": ""
+        }
